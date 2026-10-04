@@ -3,6 +3,7 @@ import { Heart } from "lucide-react";
 export default function SplashScreen() {
   return (
     <div
+      id="app-auth-splash"
       className="fixed inset-0 z-50 flex items-center justify-center bg-[var(--app-canvas)]"
       style={{
         paddingTop: "var(--safe-top)",

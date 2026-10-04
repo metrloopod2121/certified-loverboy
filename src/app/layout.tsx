@@ -54,6 +54,30 @@ export default function RootLayout({
           </main>
           <NavBar />
         </LangProvider>
+        <script
+          dangerouslySetInnerHTML={{
+            __html: `window.setTimeout(function () {
+              var splash = document.getElementById("app-auth-splash");
+              if (!splash) return;
+              splash.style.flexDirection = "column";
+              splash.style.gap = "16px";
+              var message = document.createElement("p");
+              message.textContent = "Приложение не загрузилось. Попробуй обновить страницу.";
+              message.style.textAlign = "center";
+              message.style.padding = "0 24px";
+              var button = document.createElement("button");
+              button.type = "button";
+              button.textContent = "Обновить";
+              button.style.cssText = "border-radius:999px;padding:12px 24px;background:#1c1a17;color:#fff9ee;font-weight:600";
+              button.onclick = function () {
+                var url = new URL(window.location.href);
+                url.searchParams.set("reload", String(Date.now()));
+                window.location.replace(url.toString());
+              };
+              splash.append(message, button);
+            }, 16000);`,
+          }}
+        />
       </body>
     </html>
   );

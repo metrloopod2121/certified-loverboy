@@ -7,6 +7,13 @@ export function getInitData(): string {
   return window.Telegram?.WebApp?.initData ?? "";
 }
 
+export class ApiError extends Error {
+  constructor(message: string, public readonly status: number) {
+    super(message);
+    this.name = "ApiError";
+  }
+}
+
 export async function apiFetch(path: string, options: RequestInit = {}) {
   const headers = new Headers(options.headers);
   headers.set("x-telegram-init-data", getInitData());
@@ -16,7 +23,7 @@ export async function apiFetch(path: string, options: RequestInit = {}) {
   const res = await fetch(path, { ...options, headers });
   if (!res.ok) {
     const body = await res.json().catch(() => ({}));
-    throw new Error(body.error ?? `Request failed: ${res.status}`);
+    throw new ApiError(body.error ?? `Request failed: ${res.status}`, res.status);
   }
   return res.json();
 }

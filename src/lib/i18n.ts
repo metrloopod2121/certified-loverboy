@@ -104,6 +104,8 @@ const strings = {
   navMap: { ru: "Карта", en: "Map" },
   navProfile: { ru: "Профиль", en: "Profile" },
   authGateHint: { ru: "Открой приложение через бота в Telegram.", en: "Open this app through the Telegram bot." },
+  authLoadFailed: { ru: "Не удалось загрузить приложение. Проверь соединение и попробуй ещё раз.", en: "Couldn't load the app. Check your connection and try again." },
+  tryAgain: { ru: "Повторить", en: "Try again" },
 
   storageTitle: { ru: "Хранилище идей", en: "Ideas Storage" },
   addIdea: { ru: "Добавить идею", en: "Add idea" },

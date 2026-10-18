@@ -320,9 +320,10 @@ Usage monitor:
 - script: `scripts/usageReport.mjs`
 - systemd service template: `certified-loverboy-usage-monitor@.service`
 - hourly timer: alerts and cache refresh;
-- daily timer: daily report and cache refresh.
+- daily timer exists in the repository but is disabled on production since 2026-10-18;
+  do not re-enable it during restore unless the owner explicitly asks for daily reports.
 
-Current daily report includes:
+The report available through admin-only `/usage` includes:
 - Workers AI neurons/tokens/failures;
 - Brave Search quota if present;
 - service/disk/memory health;

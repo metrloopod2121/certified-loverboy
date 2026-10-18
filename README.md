@@ -83,8 +83,8 @@ sudo -u loverboy bash -c 'cd /srv/web/app/certified-loverboy/app && node scripts
 - Старый сервер `31.76.0.133` не использовать для деплоя этого проекта; там остались VPN-стек и отдельный `moPlaces`.
 - Владелец файлов приложения — пользователь `loverboy`, не root.
 - SQLite-база: `data/app.db`. Автобэкап — раз в сутки, см. `docs/RESTORE.md` (там же — разовая установка systemd-таймера).
-- Мониторинг расхода Cloudflare/Brave квоты + здоровья сервиса — `scripts/usageReport.mjs`, таймеры `deploy/certified-loverboy-usage-monitor-*.timer` (тоже разовая установка, см. `docs/RESTORE.md`-соседние юниты в `deploy/`).
-- `/usage` в боте доступен только `ADMIN_TG_ID` и отправляет последний cached usage-отчёт из `data/usage-report-latest.html` (файл обновляется hourly/daily monitor'ом).
+- Мониторинг расхода Cloudflare/Brave квоты + здоровья сервиса — `scripts/usageReport.mjs`; на production включён только hourly-таймер для пороговых алертов и обновления кэша, ежедневная Telegram-сводка отключена (см. `docs/RESTORE.md`).
+- `/usage` в боте доступен только `ADMIN_TG_ID` и отправляет последний cached usage-отчёт из `data/usage-report-latest.html` (файл обновляется hourly monitor'ом).
 
 Текущий operational snapshot — `docs/PROJECT_STATE.md`.
 Подробности изменений — `docs/CHANGELOG.md`.

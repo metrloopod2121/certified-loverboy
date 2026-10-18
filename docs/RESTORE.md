@@ -46,11 +46,14 @@ sudo cp deploy/certified-loverboy-backup.service deploy/certified-loverboy-backu
 sudo systemctl daemon-reload
 sudo systemctl enable --now certified-loverboy-backup.timer
 sudo systemctl enable --now certified-loverboy-usage-monitor-hourly.timer
-sudo systemctl enable --now certified-loverboy-usage-monitor-daily.timer
 sudo systemctl enable --now certified-loverboy-reminders.timer
 ```
 
-Мониторингу нужен `ADMIN_TG_ID` в `.env` приложения — туда шлются алерты и суточный отчёт.
+Ежедневная usage-сводка отключена по решению владельца. Не включай
+`certified-loverboy-usage-monitor-daily.timer` при восстановлении. Почасовой монитор обновляет
+кэш для `/usage` и отправляет сообщение только при превышении порогов.
+
+Мониторингу нужен `ADMIN_TG_ID` в `.env` приложения — туда шлются пороговые алерты.
 Напоминаниям нужен `TELEGRAM_BOT_TOKEN`; срочно выключить отправку можно через
 `REMINDERS_ENABLED=0` в `.env` или остановкой таймера.
 

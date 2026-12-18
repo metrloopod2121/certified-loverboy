@@ -1,10 +1,13 @@
 "use client";
 
+import { createContext } from "react";
 import { Lock } from "lucide-react";
 import { useAuth } from "@/hooks/useAuth";
 import { useT } from "@/hooks/useLang";
 import { mutedText } from "@/lib/ui";
 import SplashScreen from "@/components/SplashScreen";
+
+export const FileImportContext = createContext(false);
 
 export default function AuthGate({ children }: { children: React.ReactNode }) {
   const auth = useAuth();
@@ -38,5 +41,5 @@ export default function AuthGate({ children }: { children: React.ReactNode }) {
     );
   }
 
-  return <>{children}</>;
+  return <FileImportContext.Provider value={auth.features.fileImport}>{children}</FileImportContext.Provider>;
 }

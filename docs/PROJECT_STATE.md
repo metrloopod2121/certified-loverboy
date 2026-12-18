@@ -286,7 +286,7 @@ sudo systemctl restart certified-loverboy.service
 - place form actions: add/remove location/link, picker, submit/cancel/validation fail;
 - place list/detail/create/update/delete;
 - link import start/parsed/failed with reason;
-- file import UI path, even though file import is hidden by feature flag;
+- admin-only file import UI path;
 - export token/download;
 - support start/submit;
 - language changed;
@@ -490,7 +490,7 @@ plain evergreen place -- no separate entity, just nullable columns on `DateIdea`
 - JSONL is local to the VPS. If long-term retention matters, add rotation/offsite upload later.
 - Backups are local to the same VPS. Offsite backups are still not implemented.
 - Import limit is currently unlimited. Flip `LINK_IMPORT_LIMIT` when the product should enforce a cap.
-- File import UI is hidden by `SHOW_FILE_IMPORT=false`, but code path remains.
+- File import is available only to `ADMIN_TG_ID` via `/api/me` and checked on creation for `file_import`.
 - Monetization/subscription via Telegram Stars is not implemented yet.
 - Instagram import is a pilot behind `INSTAGRAM_IMPORT_ENABLED` — needs live testing on the
   server (yt-dlp/ffmpeg installed, real reel links) before opening it up beyond `ADMIN_TG_ID`.

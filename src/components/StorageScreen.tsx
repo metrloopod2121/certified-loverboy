@@ -1,6 +1,7 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState } from "react";
+import { FileImportContext } from "@/components/AuthGate";
+import { useContext, useEffect, useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { ChevronDown, Plus, X, Link as LinkIcon, Upload, PencilLine, FileUp, Navigation, MapPin, CalendarClock, Map as MapIcon } from "lucide-react";
 import { apiFetch } from "@/lib/apiClient";
@@ -71,12 +72,8 @@ type PendingImport = ReviewItem & {
 
 let nextImportId = 0;
 
-// Temporarily hidden for the public launch (link import covers the common case) — the
-// underlying file-import code stays intact behind this, flip back on when needed. Export moved
-// to the Profile tab.
-const SHOW_FILE_IMPORT = false;
-
 export default function StorageScreen() {
+  const fileImportEnabled = useContext(FileImportContext);
   const { lang } = useLang();
   const t = useT();
   const router = useRouter();
@@ -471,7 +468,7 @@ export default function StorageScreen() {
 
       {addMode !== "none" && (
         <div className="panel-appear flex flex-col gap-3">
-          <div className="inline-flex w-fit gap-1 self-start rounded-full bg-[var(--app-overlay)] p-1 ring-1 ring-[var(--app-outline)]/10">
+          <div className="inline-flex w-fit max-w-full flex-wrap gap-1 self-start rounded-full bg-[var(--app-overlay)] p-1 ring-1 ring-[var(--app-outline)]/10">
             <button
               type="button"
               onClick={() => selectAddMode("manual")}
@@ -488,7 +485,7 @@ export default function StorageScreen() {
               <LinkIcon size={14} />
               {t("tabLink")}
             </button>
-            {SHOW_FILE_IMPORT && (
+            {fileImportEnabled && (
               <button
                 type="button"
                 onClick={() => selectAddMode("import")}
@@ -528,7 +525,7 @@ export default function StorageScreen() {
             </div>
           )}
 
-          {addMode === "import" && (
+          {fileImportEnabled && addMode === "import" && (
             <div className="flex flex-col gap-2 rounded-[22px] border border-[var(--app-outline)]/10 bg-[var(--app-yellow)] p-4 shadow-[0_2px_0_rgba(28,26,23,0.08)]">
               <span className={mutedText}>{t("filesHint")}</span>
               <input

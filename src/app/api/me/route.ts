@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { authenticateRequest } from "@/lib/telegramAuth";
+import { canImportFiles } from "@/lib/fileImport";
 import { eventsFeatureEnabled } from "@/lib/eventsFeature";
 
 export async function GET(request: Request) {
@@ -9,6 +10,9 @@ export async function GET(request: Request) {
   }
   return NextResponse.json({
     telegramId: auth.telegramId,
-    features: { events: eventsFeatureEnabled(auth.telegramId) },
+    features: {
+      events: eventsFeatureEnabled(auth.telegramId),
+      fileImport: canImportFiles(auth.telegramId),
+    },
   });
 }

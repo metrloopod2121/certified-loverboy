@@ -5,6 +5,7 @@ import { resolveTagIds } from "@/lib/tags";
 import { normalizeMetroValue, withoutMetroTags } from "@/lib/metro";
 import { seedDemoPlacesIfEmpty } from "@/lib/demoPlaces";
 import { trackEvent } from "@/lib/analytics";
+import { canImportFiles } from "@/lib/fileImport";
 import { eventsFeatureEnabled } from "@/lib/eventsFeature";
 import type { LocationInput, PlaceLinkInput } from "@/lib/types";
 
@@ -38,6 +39,9 @@ export async function POST(request: Request) {
   if (!isAuthUser(auth)) return auth;
 
   const body = await request.json();
+  if (body.source === "file_import" && !canImportFiles(auth.telegramId)) {
+    return NextResponse.json({ error: "Forbidden" }, { status: 403 });
+  }
   const locations: LocationInput[] = Array.isArray(body.locations) ? body.locations : [];
   const normalizedLocations = locations.map((loc) => ({ ...loc, metro: normalizeMetroValue(loc.metro) }));
   const links: PlaceLinkInput[] = Array.isArray(body.links) ? body.links : [];

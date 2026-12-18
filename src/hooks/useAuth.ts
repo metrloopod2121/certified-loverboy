@@ -9,7 +9,7 @@ type AuthState =
   | { status: "loading" }
   | { status: "error" }
   | { status: "unauthorized" }
-  | { status: "authorized"; telegramId: string; features: { events: boolean } };
+  | { status: "authorized"; telegramId: string; features: { events: boolean; fileImport: boolean } };
 
 export function useAuth(): AuthState & { retry: () => void } {
   const [state, setState] = useState<AuthState>({ status: "loading" });

@@ -77,7 +77,7 @@ function reminderOffsetFromSelectValue(value: string): ReminderOffsetMinutes {
 const eventDateTimeGrid = "grid min-w-0 grid-cols-1 gap-2 min-[380px]:grid-cols-[minmax(0,1fr)_7.75rem]";
 const eventDateTimeField = "relative min-w-0";
 const eventNativeInput =
-  "w-full min-w-0 max-w-full appearance-none rounded-xl border border-[var(--app-outline)]/15 bg-[var(--app-surface)] px-3 py-2 text-[14px] leading-tight text-[var(--app-ink)] outline-none transition [color-scheme:light] focus:border-[var(--app-ink)] focus:ring-2 focus:ring-[var(--app-yellow)]";
+  "w-full min-w-0 max-w-full appearance-none rounded-xl border border-[var(--app-outline)]/15 bg-[var(--app-surface)] px-3 py-2 text-[14px] leading-tight text-[var(--app-ink)] outline-none transition [color-scheme:light] focus:border-transparent";
 const eventTimeInput = `${eventNativeInput} max-w-[7.75rem]`;
 
 function EventDateTimeInput({

@@ -2,7 +2,7 @@ export const card =
   "rounded-[22px] border border-[var(--app-outline)]/10 bg-[var(--app-surface)] p-4 shadow-[0_2px_0_rgba(28,26,23,0.08)]";
 
 export const input =
-  "w-full rounded-xl border border-transparent bg-[var(--app-surface)] px-3.5 py-3 text-[15px] leading-tight text-[var(--app-ink)] outline-none focus:border-[var(--app-ink)] focus:ring-2 focus:ring-[var(--app-yellow)] placeholder:text-[var(--app-muted)]/55 transition";
+  "w-full rounded-xl border border-transparent bg-[var(--app-surface)] px-3.5 py-3 text-[15px] leading-tight text-[var(--app-ink)] outline-none focus:border-transparent placeholder:text-[var(--app-muted)]/55 transition";
 
 export const label = "text-[13px] font-normal text-[var(--app-muted)]";
 
@@ -45,7 +45,7 @@ export function hashtag(name: string): string {
 }
 
 export const select =
-  "inline-flex h-9 items-center justify-center rounded-full border border-[var(--app-outline)]/15 bg-[var(--app-surface)] px-3 py-1.5 text-[13px] font-semibold text-[var(--app-ink)] outline-none focus:border-[var(--app-ink)] transition";
+  "inline-flex h-9 items-center justify-center rounded-full border border-[var(--app-outline)]/15 bg-[var(--app-surface)] px-3 py-1.5 text-[13px] font-semibold text-[var(--app-ink)] outline-none focus:border-transparent transition";
 
 export const pillToggle =
   "rounded-full border px-3 py-1.5 text-[13px] font-semibold transition active:scale-95";

@@ -501,3 +501,5 @@ plain evergreen place -- no separate entity, just nullable columns on `DateIdea`
 ### Glass interface preview
 
 Storage uses a native-scroll deck with position-based scale and opacity, no card rotation, and reduced-motion support. Search, filters, sorting, and admin file import remain available. The map uses small markers and an expandable selection sheet. Pinch rotation is disabled. Browser checks cover 320/390 px layouts with synthetic data. Actual Telegram/iPhone gesture smoothness requires device verification.
+
+Collection refinement uses fixed ascending card layers, smaller opaque glass cards with metro-line dots, no text-input focus rings, and a wider dock. Verified 320/390 px browser geometry and stable layers across scroll.

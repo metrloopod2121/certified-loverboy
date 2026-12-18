@@ -1,3 +1,11 @@
+## Collection refinements
+
+- Removed focus outlines and colored rings from text fields. Keyboard focus on buttons and links retains a neutral outline.
+- Restored colored metro-line dots in collection cards.
+- Halved mobile side margins, reduced card height from 208 to 180 px, and increased surface opacity.
+- Card stacking now follows collection order and stays fixed during scroll. Removed the center-dependent layer and content switches.
+- Widened the icon dock by approximately 30%.
+
 ## Glass interface preview
 
 - Replaced the saved-place list with a native scrolling deck of upright glass cards. Scale and opacity follow scroll position without React updates on each frame. Reduced motion keeps card scale fixed.

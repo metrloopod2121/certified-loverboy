@@ -73,7 +73,7 @@ export default function ImportReviewSheet({
   }
 
   return (
-    <div className="fixed inset-0 z-40 flex flex-col justify-end bg-black/30" onClick={onClose}>
+    <div role="dialog" aria-modal="true" aria-label={foundPlacesText(lang, items.length)} className="import-review fixed inset-0 z-[200] flex flex-col justify-end bg-black/60 backdrop-blur-md" onClick={onClose}>
       <div
         className="panel-appear flex max-h-[85vh] flex-col gap-4 rounded-t-[28px] bg-[var(--app-canvas)] p-5 shadow-[0_-8px_30px_rgba(28,26,23,0.2)]"
         style={{ paddingBottom: "calc(var(--safe-bottom) + 20px)" }}

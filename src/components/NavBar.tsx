@@ -25,7 +25,7 @@ export default function NavBar() {
 
   return (
     <nav
-      className="fixed bottom-0 left-1/2 z-20 grid w-[calc(100vw-56px)] max-w-[320px] -translate-x-1/2 grid-cols-3 gap-0.5 rounded-full border border-[var(--app-outline)]/10 bg-[#f8d9e8]/70 px-1 py-1 shadow-[0_8px_22px_rgba(28,26,23,0.12)] backdrop-blur-xl"
+      className="app-dock" aria-label={t("navIdeas")}
       style={{ marginBottom: "calc(var(--safe-bottom) + 12px)" }}
     >
       {LINKS.map((link) => {
@@ -36,14 +36,12 @@ export default function NavBar() {
             key={link.href}
             href={link.href}
             onClick={() => trackClientEvent("nav_click", { href: link.href })}
-            className={`flex min-h-[58px] min-w-0 flex-col items-center justify-center gap-0.5 rounded-full px-2 py-2 text-[10px] font-semibold transition ${
-              active
-                ? "bg-[var(--app-ink)] text-[var(--app-canvas)] shadow-[0_2px_0_rgba(28,26,23,0.16)]"
-                : "text-[var(--app-ink)]/70 active:bg-[var(--app-ink)]/8"
-            }`}
+            aria-label={t(link.labelKey)}
+            aria-current={active ? "page" : undefined}
+            className={`dock-link ${active ? "is-active" : ""}`}
           >
             <Icon size={20} strokeWidth={2} />
-            <span className="max-w-full truncate">{t(link.labelKey)}</span>
+            <span className="sr-only">{t(link.labelKey)}</span>
           </Link>
         );
       })}

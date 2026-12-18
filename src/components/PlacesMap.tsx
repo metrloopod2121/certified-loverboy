@@ -1,6 +1,7 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
+import { ChevronUp, ChevronDown } from "lucide-react";
 import maplibregl from "maplibre-gl";
 import "maplibre-gl/dist/maplibre-gl.css";
 import "./map-theme.css";
@@ -20,46 +21,6 @@ export type MapMarker = {
   tags: string[];
 };
 
-/** Builds popup content via DOM APIs (textContent, property assignment) rather than an HTML
- *  string -- these fields come from user-entered place data, and .setHTML() would otherwise be
- *  an injection risk (the old Leaflet version rendered this as JSX, which auto-escaped). */
-function buildPopupContent(marker: MapMarker, linkWord: string): HTMLElement {
-  const container = document.createElement("div");
-
-  const title = document.createElement("strong");
-  title.textContent = marker.title;
-  container.appendChild(title);
-
-  if (marker.address) {
-    const row = document.createElement("div");
-    row.textContent = marker.address;
-    container.appendChild(row);
-  }
-  const metro = normalizeMetroValue(marker.metro);
-  if (metro) {
-    const row = document.createElement("div");
-    row.textContent = `M ${metro}`;
-    container.appendChild(row);
-  }
-  if (marker.priceNote) {
-    const row = document.createElement("div");
-    row.textContent = marker.priceNote;
-    container.appendChild(row);
-  }
-  if (marker.url) {
-    const row = document.createElement("div");
-    const link = document.createElement("a");
-    link.href = marker.url;
-    link.target = "_blank";
-    link.rel = "noreferrer";
-    link.textContent = linkWord;
-    row.appendChild(link);
-    container.appendChild(row);
-  }
-
-  return container;
-}
-
 export default function PlacesMap({
   markers,
   focusMarkerId = null,
@@ -70,6 +31,9 @@ export default function PlacesMap({
   focusMarkerId?: string | null;
 }) {
   const t = useT();
+  const [selectedId, setSelectedId] = useState<string | null>(null);
+  const [expanded, setExpanded] = useState(false);
+  const selected = markers.find((marker) => marker.id === selectedId);
   const containerRef = useRef<HTMLDivElement>(null);
   const mapRef = useRef<maplibregl.Map | null>(null);
   const markerInstancesRef = useRef<Record<string, maplibregl.Marker>>({});
@@ -84,8 +48,12 @@ export default function PlacesMap({
       style: MAP_STYLE_URL,
       center: MOSCOW_CENTER,
       zoom: 11,
+      dragRotate: false,
+      pitchWithRotate: false,
+      touchPitch: false,
       attributionControl: { compact: true },
     });
+    map.touchZoomRotate.disableRotation();
     mapRef.current = map;
     return () => {
       map.remove();
@@ -106,14 +74,19 @@ export default function PlacesMap({
     markerInstancesRef.current = {};
 
     for (const marker of markers) {
-      const popup = new maplibregl.Popup({ offset: 14 }).setDOMContent(buildPopupContent(marker, t("linkWord")));
-      const instance = new maplibregl.Marker({ element: createPlaceMarkerElement(marker.tags.includes("date")) })
+      const element = createPlaceMarkerElement(marker.tags.includes("date"));
+      element.setAttribute("role", "button");
+      element.setAttribute("aria-label", marker.title);
+      element.tabIndex = 0;
+      function selectMarker() { setSelectedId(marker.id); setExpanded(false); }
+      element.addEventListener("click", selectMarker);
+      element.addEventListener("keydown", (event) => { if (event.key === "Enter" || event.key === " ") { event.preventDefault(); selectMarker(); } });
+      const instance = new maplibregl.Marker({ element })
         .setLngLat([marker.lng, marker.lat])
-        .setPopup(popup)
         .addTo(map);
       markerInstancesRef.current[marker.id] = instance;
     }
-  }, [markers, t]);
+  }, [markers]);
 
   // Flies to and pops open a specific marker once it shows up -- used when arriving from
   // Storage's "show on map" button, where the marker list loads asynchronously (own /api/date-ideas
@@ -127,8 +100,16 @@ export default function PlacesMap({
 
     focusedIdRef.current = focusMarkerId;
     map.flyTo({ center: [marker.lng, marker.lat], zoom: FOCUS_ZOOM });
-    markerInstancesRef.current[focusMarkerId]?.togglePopup();
+    queueMicrotask(() => { setSelectedId(focusMarkerId); setExpanded(false); });
   }, [markers, focusMarkerId]);
 
-  return <div ref={containerRef} className="h-full w-full" />;
+  return <>
+    <div ref={containerRef} className="h-full w-full" />
+    {selected && <section className="map-place-sheet" aria-label={selected.title}>
+      <button onClick={() => setExpanded(!expanded)} aria-expanded={expanded} aria-label={selected.title}>{expanded ? <ChevronDown size={20}/> : <ChevronUp size={20}/>}</button>
+      <h2>{selected.title}</h2>
+      <p>{[normalizeMetroValue(selected.metro), selected.priceNote].filter(Boolean).join(" · ")}</p>
+      {expanded && <div className="map-sheet-details"><p>{selected.address}</p><p>{selected.tags.join(" · ")}</p>{selected.url && <a href={selected.url} target="_blank" rel="noreferrer">{t("linkWord")}</a>}</div>}
+    </section>}
+  </>;
 }

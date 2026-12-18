@@ -1,9 +1,10 @@
 "use client";
 
+import PlaceDeck from "@/components/PlaceDeck";
 import { FileImportContext } from "@/components/AuthGate";
 import { useContext, useEffect, useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
-import { ChevronDown, Plus, X, Link as LinkIcon, Upload, PencilLine, FileUp, Navigation, MapPin, CalendarClock, Map as MapIcon } from "lucide-react";
+import { Search, ArrowDownUp, Plus, X, Link as LinkIcon, Upload, PencilLine, FileUp, Navigation, MapPin,  } from "lucide-react";
 import { apiFetch } from "@/lib/apiClient";
 import { type DateIdea, type DateIdeaInput } from "@/lib/types";
 import DateIdeaForm from "@/components/DateIdeaForm";
@@ -11,32 +12,21 @@ import ImportReviewSheet, { type ReviewItem } from "@/components/ImportReviewShe
 import MultiSelectFilter from "@/components/MultiSelectFilter";
 import { parseDateMarkdown } from "@/lib/parseDateMarkdown";
 import { parseCoordinates, parseMapsLink, findYandexMapsLink, findInstagramLink, findTelegramPostLink } from "@/lib/coords";
-import { distanceKm, formatDistanceKm, type LatLng } from "@/lib/geo";
-import { priceTier } from "@/lib/priceTier";
+import { distanceKm, type LatLng } from "@/lib/geo";
 import {
-  card,
   input,
   select,
-  pill,
-  pillBlue,
-  eventBadgeColors,
-  eventCountdownBadge,
-  eventCardGlow,
-  iconButton,
-  pageHeading,
   mutedText,
-  pastelTone,
   buttonSecondary,
   buttonGhost,
   pillToggle,
   pillToggleActive,
   pillToggleInactive,
-  hashtag,
 } from "@/lib/ui";
-import { metroPastelTone, metroStations, metroLineTone, sortStationsByLine } from "@/lib/metro";
+import { metroStations, metroLineTone, sortStationsByLine } from "@/lib/metro";
 import { useLang, useT } from "@/hooks/useLang";
 import { trackClientEvent } from "@/lib/clientAnalytics";
-import { awayText, formatEventCountdown, formatEventWhen, loadingPhrases, type StringKey } from "@/lib/i18n";
+import { loadingPhrases, type StringKey } from "@/lib/i18n";
 import BlobLoader from "@/components/BlobLoader";
 import LoadingCaptions from "@/components/LoadingCaptions";
 
@@ -76,6 +66,8 @@ export default function StorageScreen() {
   const fileImportEnabled = useContext(FileImportContext);
   const { lang } = useLang();
   const t = useT();
+  const [searchOpen, setSearchOpen] = useState(false);
+  const [query, setQuery] = useState("");
   const router = useRouter();
   const [ideas, setIdeas] = useState<DateIdea[] | null>(null);
   const [tagFilters, setTagFilters] = useState<string[]>([]);
@@ -350,6 +342,11 @@ export default function StorageScreen() {
     }
   }
 
+  const searchedPlaces = useMemo(() => {
+    const needle = query.trim().toLocaleLowerCase();
+    return needle ? filtered.filter((place) => [place.title, place.description, ...place.tags.map(({ tag }) => tag.name), ...place.locations.flatMap((loc) => [loc.address, loc.metro])].filter(Boolean).join(" ").toLocaleLowerCase().includes(needle)) : filtered;
+  }, [filtered, query]);
+
   async function saveImportItem(id: string, input: DateIdeaInput) {
     const origin = importItems.find((item) => item.id === id)?.origin ?? "link_in_app";
     await apiFetch("/api/date-ideas", { method: "POST", body: JSON.stringify({ ...input, source: origin }) });
@@ -359,25 +356,11 @@ export default function StorageScreen() {
   }
 
   return (
-    <div className="flex flex-col gap-5 max-w-2xl mx-auto p-4 pt-6 pb-6">
-      <div className="flex items-center justify-between">
-        <div>
-          <h1 className={`${pageHeading} whitespace-nowrap`}>{t("storageTitle")}</h1>
-        </div>
-        <div className="flex gap-2">
-          <button
-            onClick={toggleAddPanel}
-            aria-label={addMode === "none" ? t("addIdea") : t("closeForm")}
-            title={addMode === "none" ? t("addIdea") : t("closeForm")}
-            className="inline-flex size-12 items-center justify-center rounded-full bg-[var(--app-ink)] text-[var(--app-canvas)] shadow-[0_3px_0_rgba(28,26,23,0.18)] active:scale-90 transition"
-          >
-            {addMode === "none" ? <Plus size={18} /> : <X size={18} />}
-          </button>
-        </div>
-      </div>
-
-      <div className="relative z-10 flex flex-col gap-2">
-        <div className="grid grid-cols-3 gap-2">
+    <div className="collection-screen">
+      <header className="collection-header">
+        <p className="collection-count">{ideas ? `${searchedPlaces.length} ${lang === "ru" ? "мест" : "places"}` : "…"}</p>
+        <div className="collection-toolbar">
+          <div className="collection-filters">
           <MultiSelectFilter
             label={t("filterTags")}
             options={allTags}
@@ -386,7 +369,6 @@ export default function StorageScreen() {
             open={openFilter === "tags"}
             onOpenChange={(v) => setOpenFilter(v ? "tags" : null)}
             variant="pills"
-            fullWidth
           />
           <MultiSelectFilter
             label={t("filterMetro")}
@@ -396,7 +378,6 @@ export default function StorageScreen() {
             open={openFilter === "metro"}
             onOpenChange={(v) => setOpenFilter(v ? "metro" : null)}
             dotColor={metroLineTone}
-            fullWidth
           />
           <div className="relative isolate min-w-0" ref={sortRef}>
             <button
@@ -404,8 +385,7 @@ export default function StorageScreen() {
               onClick={() => setOpenFilter(openFilter === "sort" ? null : "sort")}
               className={`${select} w-full min-w-0 gap-1 whitespace-nowrap text-[13px] leading-none`}
             >
-              {sortLabel}
-              <ChevronDown size={14} />
+              <ArrowDownUp size={16} /><span className="sr-only">{sortLabel}</span>
             </button>
             {openFilter === "sort" && (
               <div className="absolute right-0 z-[100] mt-1 w-44 overflow-hidden rounded-xl border border-[var(--app-outline)]/15 bg-[var(--app-surface)] p-1.5 shadow-[0_8px_20px_rgba(28,26,23,0.16)]">
@@ -428,11 +408,17 @@ export default function StorageScreen() {
               </div>
             )}
           </div>
+          </div>
+          <div className="collection-actions">
+            <button className="round-action search-action" aria-label={lang === "ru" ? "Поиск мест" : "Search places"} aria-expanded={searchOpen} onClick={() => setSearchOpen(!searchOpen)}><Search size={19} /></button>
+            <button className="round-action add-action" onClick={toggleAddPanel} aria-label={addMode === "none" ? t("addIdea") : t("closeForm")}>{addMode === "none" ? <Plus size={21} /> : <X size={21} />}</button>
+          </div>
         </div>
-      </div>
+        {searchOpen && <div className="collection-search"><input autoFocus aria-label={lang === "ru" ? "Поиск мест" : "Search places"} placeholder={lang === "ru" ? "Найти место" : "Find a place"} value={query} onChange={(event) => setQuery(event.target.value)} className={input} /><button className={buttonGhost} aria-label={t("closeForm")} onClick={() => {setSearchOpen(false); setQuery("");}}><X size={18}/></button></div>}
+      </header>
 
       {sort === "nearby" && (
-        <div className="panel-appear flex flex-col gap-2 rounded-[18px] border border-[var(--app-outline)]/10 bg-[var(--app-overlay)] px-3 py-2.5">
+        <div className="nearby-panel panel-appear flex flex-col gap-2 rounded-[18px] border border-[var(--app-outline)]/10 bg-[var(--app-overlay)] px-3 py-2.5">
           {userLocation ? (
             <div className="flex items-center justify-between gap-2">
               <span className={mutedText}>
@@ -467,7 +453,7 @@ export default function StorageScreen() {
       )}
 
       {addMode !== "none" && (
-        <div className="panel-appear flex flex-col gap-3">
+        <div className="collection-add-panel panel-appear"><button className="editor-close" onClick={collapseAddFlow} aria-label={t("closeForm")}><X size={20}/></button>
           <div className="inline-flex w-fit max-w-full flex-wrap gap-1 self-start rounded-full bg-[var(--app-overlay)] p-1 ring-1 ring-[var(--app-outline)]/10">
             <button
               type="button"
@@ -552,108 +538,8 @@ export default function StorageScreen() {
 
       {!ideas && <p className={mutedText}>{t("loadingEllipsis")}</p>}
 
-      <div className="flex flex-col gap-3">
-        {filtered.map((idea) => {
-          const eventCountdown = idea.eventStartsAt ? formatEventCountdown(lang, idea.eventStartsAt, currentTimeMs) : null;
-
-          return (
-            <div
-              key={idea.id}
-              role="button"
-              tabIndex={0}
-              onClick={() => openPlace(idea.id)}
-              onKeyDown={(e) => {
-                if (e.key === "Enter") openPlace(idea.id);
-              }}
-              className={`${card} ${
-                idea.eventStartsAt
-                  ? eventCardGlow
-                  : metroPastelTone(idea.locations[0]?.metro) ?? pastelTone(idea.id)
-              } flex cursor-pointer flex-col gap-2.5 transition active:scale-[0.99]`}
-            >
-              {idea.eventStartsAt && (
-                <div className="flex min-w-0 items-start justify-between gap-2">
-                  <div className={`inline-flex min-w-0 items-center gap-1.5 rounded-full px-2.5 py-1 text-[12px] font-bold ${eventBadgeColors}`}>
-                    <CalendarClock className="shrink-0" size={13} />
-                    <span className="truncate">{formatEventWhen(lang, idea.eventStartsAt, idea.eventEndsAt)}</span>
-                  </div>
-                  {eventCountdown && <div className={eventCountdownBadge}>{eventCountdown}</div>}
-                </div>
-              )}
-              <div className="flex justify-between items-center gap-2">
-                <h2 className="flex items-center gap-1.5 text-[19px] font-semibold leading-[1.05]">
-                  <span>{idea.title}</span>
-                </h2>
-                {idea.locations.some((loc) => loc.lat != null && loc.lng != null) && (
-                  <button
-                    onClick={(e) => {
-                      e.stopPropagation();
-                      showOnMap(idea);
-                    }}
-                    aria-label={t("showOnMapAria")}
-                    className={`${iconButton} bg-[var(--app-overlay)] text-[var(--app-ink)] ring-1 ring-[var(--app-outline)]/10`}
-                  >
-                    <MapIcon size={16} />
-                  </button>
-                )}
-              </div>
-              {idea.locations.length > 0 && (
-                <div className="flex flex-col gap-1">
-                  {idea.locations.map((loc) => {
-                    const stations = metroStations(loc.metro);
-                    return (
-                      <div key={loc.id} className="flex flex-wrap items-center gap-x-1.5 gap-y-1">
-                        {stations.map((station) => (
-                          <span
-                            key={station}
-                            className="inline-flex items-center gap-1 text-[13px] font-semibold text-[var(--app-ink)]"
-                          >
-                            <span className={`size-2.5 shrink-0 rounded-full shadow-[0_0_8px_rgba(28,26,23,0.12)] ring-1 ring-white/70 ${metroLineTone(station) ?? "bg-[var(--app-muted)]"}`} />
-                            {station}
-                          </span>
-                        ))}
-                        {loc.address ? (
-                          <p className={mutedText}>{loc.address}</p>
-                        ) : stations.length === 0 ? (
-                          <p className={mutedText}>{t("noAddress")}</p>
-                        ) : null}
-                        {loc.url && (
-                          <a
-                            href={loc.url}
-                            target="_blank"
-                            rel="noreferrer"
-                            onClick={(e) => e.stopPropagation()}
-                            className="text-[var(--app-ink)]"
-                          >
-                            <LinkIcon size={12} />
-                          </a>
-                        )}
-                      </div>
-                    );
-                  })}
-                </div>
-              )}
-              {sort === "nearby" && userLocation && (
-                <p className={mutedText}>
-                  <MapPin className="mr-1 inline align-text-bottom" size={12} />
-                  {distanceById.has(idea.id) ? awayText(lang, formatDistanceKm(distanceById.get(idea.id)!)) : t("noCoordinates")}
-                </p>
-              )}
-              {idea.priceNote && <p className="text-[14px] font-semibold">{priceTier(idea.priceNote) ?? idea.priceNote}</p>}
-              {idea.tags.length > 0 && (
-                <div className="flex flex-wrap gap-1.5">
-                  {idea.tags.map((t) => (
-                    <span key={t.tag.id} className={idea.eventStartsAt ? pillBlue : pill}>{hashtag(t.tag.name)}</span>
-                  ))}
-                </div>
-              )}
-            </div>
-          );
-        })}
-        {ideas && filtered.length === 0 && (
-          <p className={`${card} ${mutedText}`}>{t("nothingYet")}</p>
-        )}
-      </div>
+      <PlaceDeck places={searchedPlaces} onOpen={openPlace} onMap={showOnMap} />
+      {ideas && searchedPlaces.length === 0 && <p className="deck-empty">{t("nothingYet")}</p>}
 
       {linkImporting && (
         <div className="fixed inset-0 z-50 flex flex-col items-center justify-center gap-3 bg-[var(--app-canvas)]/90 backdrop-blur-sm">

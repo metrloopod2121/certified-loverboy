@@ -1,5 +1,4 @@
 import type { Metadata, Viewport } from "next";
-import { Geist, Geist_Mono } from "next/font/google";
 import Script from "next/script";
 import TelegramInit from "@/components/TelegramInit";
 import NavBar from "@/components/NavBar";
@@ -7,19 +6,9 @@ import AnalyticsTracker from "@/components/AnalyticsTracker";
 import { LangProvider } from "@/hooks/useLang";
 import "./globals.css";
 
-const geistSans = Geist({
-  variable: "--font-geist-sans",
-  subsets: ["latin"],
-});
-
-const geistMono = Geist_Mono({
-  variable: "--font-geist-mono",
-  subsets: ["latin"],
-});
-
 export const metadata: Metadata = {
-  title: "certified loverboy",
-  description: "Date ideas for two",
+  title: "My Places",
+  description: "Your saved places",
 };
 
 export const viewport: Viewport = {
@@ -36,7 +25,7 @@ export default function RootLayout({
   return (
     <html
       lang="ru"
-      className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
+      className="h-full antialiased"
     >
       <body className="min-h-full flex flex-col">
         <Script src="/telegram-web-app.js" strategy="beforeInteractive" />

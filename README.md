@@ -88,3 +88,5 @@ sudo -u loverboy bash -c 'cd /srv/web/app/certified-loverboy/app && node scripts
 
 Текущий operational snapshot — `docs/PROJECT_STATE.md`.
 Подробности изменений — `docs/CHANGELOG.md`.
+
+The glass interface uses system typography, an upright scrolling place deck, compact floating controls, and an expandable map selection sheet. File import remains admin-only.

@@ -4,9 +4,8 @@ import { useEffect } from "react";
 
 const FULL_HEIGHT_TOP_FALLBACK = 52;
 
-// The app always uses the light design regardless of the user's Telegram
-// theme, so the native header/background just gets set once to match it.
-const APP_BG = "#fff9ee";
+// Match the native Telegram frame to the app canvas.
+const APP_BG = "#111216";
 
 export default function TelegramInit() {
   useEffect(() => {

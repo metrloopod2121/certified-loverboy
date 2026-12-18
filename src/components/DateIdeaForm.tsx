@@ -442,7 +442,7 @@ export default function DateIdeaForm({
   return (
     <form
       onSubmit={handleSubmit}
-      className="panel-appear flex flex-col gap-3 rounded-[22px] border border-[var(--app-outline)]/10 bg-[var(--app-mint)] p-4 shadow-[0_2px_0_rgba(28,26,23,0.08)]"
+      className="place-editor panel-appear flex flex-col gap-5 rounded-[22px] p-4"
     >
       <div>
         <h2 className="text-[20px] font-semibold leading-none">{t("placeDetails")}</h2>

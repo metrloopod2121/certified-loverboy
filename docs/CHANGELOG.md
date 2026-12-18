@@ -1,3 +1,11 @@
+## Glass interface preview
+
+- Replaced the saved-place list with a native scrolling deck of upright glass cards. Scale and opacity follow scroll position without React updates on each frame. Reduced motion keeps card scale fixed.
+- Added inline place search and a compact icon dock with pink/yellow controls. Kept tags, metro, sorting, creation, and admin file import.
+- Adopted the system sans-serif font and dark surfaces. Refined input spacing and removed decorative form surfaces.
+- Map controls float over the map with blurred safe areas. Markers open a compact expandable sheet. Disabled map rotation while retaining pan and pinch zoom.
+- Verified production build and mobile browser flows using synthetic data. Telegram touch gestures still need an on-device check.
+
 # Changelog
 
 Для контекста между сессиями (Claude Code + Codex работают в одном репо параллельно). Пиши сюда, когда делаешь что-то нетривиальное — особенно смену модели данных или архитектурных решений.

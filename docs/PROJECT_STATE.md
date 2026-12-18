@@ -497,3 +497,7 @@ plain evergreen place -- no separate entity, just nullable columns on `DateIdea`
 - Timed events is a pilot behind `EVENTS_FEATURE_ENABLED` — needs live testing (manual entry +
   bot import against real event posts, plus reminder delivery from the systemd timer) before
   opening it up beyond `ADMIN_TG_ID`.
+
+### Glass interface preview
+
+Storage uses a native-scroll deck with position-based scale and opacity, no card rotation, and reduced-motion support. Search, filters, sorting, and admin file import remain available. The map uses small markers and an expandable selection sheet. Pinch rotation is disabled. Browser checks cover 320/390 px layouts with synthetic data. Actual Telegram/iPhone gesture smoothness requires device verification.

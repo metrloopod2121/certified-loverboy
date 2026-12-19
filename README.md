@@ -89,4 +89,4 @@ sudo -u loverboy bash -c 'cd /srv/web/app/certified-loverboy/app && node scripts
 Текущий operational snapshot — `docs/PROJECT_STATE.md`.
 Подробности изменений — `docs/CHANGELOG.md`.
 
-The glass interface uses system typography, an upright scrolling place deck, compact floating controls, and an expandable map selection sheet. File import remains admin-only.
+The interface uses device light/dark theme, a native non-overlapping list of photo cards, compact floating controls, and an expandable map selection sheet. Cover photos are curated for the current 32 venues, with sources linked on each card. New unmatched titles use an opaque fallback until a matching photo is curated. File import remains admin-only.

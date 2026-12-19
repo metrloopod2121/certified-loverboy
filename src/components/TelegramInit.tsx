@@ -5,7 +5,6 @@ import { useEffect } from "react";
 const FULL_HEIGHT_TOP_FALLBACK = 52;
 
 // Match the native Telegram frame to the app canvas.
-const APP_BG = "#111216";
 
 export default function TelegramInit() {
   useEffect(() => {
@@ -31,8 +30,14 @@ export default function TelegramInit() {
       root.setProperty("--tg-expanded-top-fallback", needsTopFallback ? `${FULL_HEIGHT_TOP_FALLBACK}px` : "0px");
     }
 
-    webApp.setHeaderColor?.(APP_BG);
-    webApp.setBackgroundColor?.(APP_BG);
+    const deviceTheme = window.matchMedia("(prefers-color-scheme: dark)");
+    function applyDeviceTheme() {
+      const color = deviceTheme.matches ? "#000000" : "#ffffff";
+      webApp?.setHeaderColor?.(color);
+      webApp?.setBackgroundColor?.(color);
+    }
+    applyDeviceTheme();
+    deviceTheme.addEventListener("change", applyDeviceTheme);
 
     applySafeArea();
     webApp.onEvent("safeAreaChanged", applySafeArea);
@@ -50,6 +55,7 @@ export default function TelegramInit() {
     const frame = requestAnimationFrame(applySafeArea);
     const settled = window.setTimeout(applySafeArea, 350);
     return () => {
+      deviceTheme.removeEventListener("change", applyDeviceTheme);
       cancelAnimationFrame(frame);
       window.clearTimeout(settled);
       webApp.offEvent("safeAreaChanged", applySafeArea);

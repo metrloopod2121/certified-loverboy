@@ -503,3 +503,7 @@ plain evergreen place -- no separate entity, just nullable columns on `DateIdea`
 Storage uses a native-scroll deck with position-based scale and opacity, no card rotation, and reduced-motion support. Search, filters, sorting, and admin file import remain available. The map uses small markers and an expandable selection sheet. Pinch rotation is disabled. Browser checks cover 320/390 px layouts with synthetic data. Actual Telegram/iPhone gesture smoothness requires device verification.
 
 Collection refinement uses fixed ascending card layers, smaller opaque glass cards with metro-line dots, no text-input focus rings, and a wider dock. Verified 320/390 px browser geometry and stable layers across scroll.
+
+### Current collection presentation
+
+Photo cards replace the earlier animated glass deck. Scrolling uses native overflow with no position-dependent effects or overlapping slots. The canvas follows prefers-color-scheme, pure white/light or black/dark. Telegram frame colors follow the same device media query. A static catalog matches normalized public venue titles to 32 local WebP cover images and photo source links. No database or user records were changed. Unmatched new titles use a plain opaque fallback. Sources are listed in docs/place-photo-sources.md. Browser verification covers both themes, live theme changes and 320/390 px layouts.

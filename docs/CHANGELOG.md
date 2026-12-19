@@ -1,3 +1,11 @@
+## Photo cards and device theme
+
+- Replaced the animated overlapping deck with a native vertical list of opaque, consistently sized cards.
+- Added locally served WebP cover photographs for 32 public venues, with source links on the cards and a source inventory in docs/place-photo-sources.md.
+- Photos remain visible on the right, with a dark gradient and masked blur under the smaller left-aligned text. Metro-line colors remain visible.
+- The canvas follows prefers-color-scheme, using pure white or pure black. Telegram frame colors follow the same media query and update when it changes.
+- Verified all 32 image responses, fixed card sizes, non-overlapping geometry, live theme changes, search and forms at 320/390 px.
+
 ## Collection refinements
 
 - Removed focus outlines and colored rings from text fields. Keyboard focus on buttons and links retains a neutral outline.
